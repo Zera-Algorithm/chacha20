@@ -9,11 +9,21 @@
 #define BENCH_LEN 128
 #endif
 
+#ifndef BAREMETAL
+#include <time.h>
+#endif
+
 unsigned long rdcycle() {
-#ifdef __riscv
+#if defined(BAREMETAL) && defined(__riscv)
     unsigned long res;
     asm volatile ("rdcycle %0" : "=r" (res));
     return res;
+#elif !defined(BAREMETAL) && defined(__linux__)
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts) == 0) {
+        return (unsigned long)ts.tv_sec * 1000000000UL + (unsigned long)ts.tv_nsec;
+    }
+    return 0;
 #else
     return 0;
 #endif
