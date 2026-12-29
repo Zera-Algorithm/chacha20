@@ -14,7 +14,7 @@ chacha20_linux-$(BENCH_LEN): src/bench-$(BENCH_LEN).o src/chacha20.o lib/textio.
 	$(CROSS_CC) $(CFLAGS) $(CROSS_CFLAGS) -static -o $@ $^
 
 # CROSS_COMPILE baremetal
-chacha20_baremetal-$(BENCH_LEN): lib/am_start.S src/bench-$(BENCH_LEN).o src/chacha20.o lib/textio.o lib/uart_uartlite.o
+chacha20_baremetal-$(BENCH_LEN): lib/am_start.S src/bench_baremetal-$(BENCH_LEN).o src/chacha20.o lib/textio.o lib/uart_uartlite.o
 	$(CROSS_CC) $(CFLAGS) $(CROSS_CFLAGS) $(BAREMETAL_CFLAGS) -T lib/linker.ld -o $@ $^
 
 chacha20_baremetal-$(BENCH_LEN).bin: chacha20_baremetal-$(BENCH_LEN)
@@ -22,7 +22,10 @@ chacha20_baremetal-$(BENCH_LEN).bin: chacha20_baremetal-$(BENCH_LEN)
 
 # CROSS_COMPILE objs
 src/bench-$(BENCH_LEN).o: src/bench.c
-	$(CROSS_CC) $(CFLAGS) $(CROSS_CFLAGS) $(BAREMETAL_CFLAGS) -DBENCH_LEN=$(BENCH_LEN) -c -o $@ $^
+	$(CROSS_CC) $(CFLAGS) $(CROSS_CFLAGS) -DBENCH_LEN=$(BENCH_LEN) -c -o $@ $^
+
+src/bench_baremetal-$(BENCH_LEN).o: src/bench.c
+	$(CROSS_CC) $(CFLAGS) $(CROSS_CFLAGS) $(BAREMETAL_CFLAGS) -DBAREMETAL -DBENCH_LEN=$(BENCH_LEN) -c -o $@ $^
 
 src/chacha20.o: src/chacha20.s
 	$(CROSS_CC) $(CFLAGS) $(CROSS_CFLAGS) $(BAREMETAL_CFLAGS) -c -o $@ $^
